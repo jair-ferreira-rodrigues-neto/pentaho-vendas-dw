@@ -25,7 +25,7 @@ Os arquivos `sql/` são executados automaticamente na primeira vez que o contêi
 1. Instale Docker (Docker Desktop no Windows, com WSL 2) e Git.
 2. Clone o repositório e entre na pasta:
    `git clone <URL-do-repositorio>` e `cd pentaho-vendas-dw`
-3. Copie para a pasta `dados/` os arquivos da pasta "7. Vendas": `Base Vendas - 2020.xlsx`, `Base Vendas - 2021.xlsx`, `Base Vendas - 2022.xlsx`, `Cadastro Clientes.xlsx`, `Cadastro Produtos.xlsx`, `Cadastro Lojas.xlsx` e `Cadastro Localidades.xlsx`.
+3. Copie para a pasta `dados/` os arquivos da pasta "Vendas": `Base Vendas - 2020.xlsx`, `Base Vendas - 2021.xlsx`, `Base Vendas - 2022.xlsx`, `Cadastro Clientes.xlsx`, `Cadastro Produtos.xlsx`, `Cadastro Lojas.xlsx` e `Cadastro Localidades.xlsx`.
 4. Suba o banco: `docker compose up -d`. Confira com `docker compose ps`.
 5. Instale o Pentaho conforme o guia e execute o job `j_carga_dw` no Spoon, sempre o job inteiro, nunca a `t_fato_vendas` sozinha. O job limpa as tabelas (TRUNCATE), carrega dimensões e fato e, no fim, recalcula receita, custo e margem com um `UPDATE`, porque o Table output gravava esses valores arredondados.
    Os caminhos dos arquivos nos `.ktr` e no `.kjb` são absolutos da máquina do autor (`C:\Users\shoda\IdeaProjects\pentaho-vendas-dw`): ao clonar em outro local, abra cada arquivo no Spoon e reaponte as planilhas (Excel Input) e as transformations do job.
