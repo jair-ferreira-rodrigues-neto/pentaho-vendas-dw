@@ -1,0 +1,1 @@
+Esta pasta recebe os arquivos da base "7. Vendas". Eles nao sao versionados.

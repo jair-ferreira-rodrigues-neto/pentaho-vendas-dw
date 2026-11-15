@@ -1,0 +1,8 @@
+dados/*.xlsx
+dados/*.csv
+dados/csv/
+*.log
+*.bak
+.DS_Store
+__pycache__/
+.idea/

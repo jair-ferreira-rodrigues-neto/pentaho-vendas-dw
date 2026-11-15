@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Schema name="Vendas">
+  <Cube name="Vendas" defaultMeasure="Receita">
+    <Table name="fato_vendas" schema="dw"/>
+
+    <Dimension name="Tempo" foreignKey="data_sk">
+      <Hierarchy hasAll="true" allMemberName="Todos" primaryKey="data_sk">
+        <Table name="dim_tempo" schema="dw"/>
+        <Level name="Ano" column="ano" type="Numeric" uniqueMembers="true"/>
+        <Level name="Mês" column="mes" nameColumn="nome_mes" ordinalColumn="mes" type="Numeric" uniqueMembers="false"/>
+        <Level name="Dia" column="dia" type="Numeric" uniqueMembers="false"/>
+      </Hierarchy>
+    </Dimension>
+
+    <Dimension name="Produto" foreignKey="produto_sk">
+      <Hierarchy hasAll="true" allMemberName="Todos" primaryKey="produto_sk">
+        <Table name="dim_produto" schema="dw"/>
+        <Level name="Tipo" column="tipo_produto" type="String" uniqueMembers="true"/>
+        <Level name="Marca" column="marca" type="String" uniqueMembers="false"/>
+        <Level name="Produto" column="produto" type="String" uniqueMembers="false"/>
+      </Hierarchy>
+    </Dimension>
+
+    <Dimension name="Loja" foreignKey="loja_sk">
+      <Hierarchy hasAll="true" allMemberName="Todas" primaryKey="loja_sk">
+        <Table name="dim_loja" schema="dw"/>
+        <Level name="Continente" column="continente" type="String" uniqueMembers="true"/>
+        <Level name="País" column="pais" type="String" uniqueMembers="false"/>
+        <Level name="Loja" column="nome_loja" type="String" uniqueMembers="false"/>
+      </Hierarchy>
+    </Dimension>
+
+    <Dimension name="Cliente" foreignKey="cliente_sk">
+      <Hierarchy hasAll="true" allMemberName="Todos" primaryKey="cliente_sk">
+        <Table name="dim_cliente" schema="dw"/>
+        <Level name="Gênero" column="genero" type="String" uniqueMembers="true"/>
+      </Hierarchy>
+    </Dimension>
+
+    <Measure name="Quantidade" column="quantidade" aggregator="sum" formatString="#,##0"/>
+    <Measure name="Receita" column="receita" aggregator="sum" formatString="#,##0.00"/>
+    <Measure name="Custo" column="custo_total" aggregator="sum" formatString="#,##0.00"/>
+    <Measure name="Margem" column="margem" aggregator="sum" formatString="#,##0.00"/>
+    <Measure name="Pedidos" column="ordem_compra" aggregator="distinct-count" formatString="#,##0"/>
+  </Cube>
+</Schema>
