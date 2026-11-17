@@ -10,11 +10,11 @@ Exemplo prático do trabalho de Sistemas de Apoio à Decisão (IF Sudeste MG, Ca
 | `sql/01_ddl.sql` | Cria o esquema `dw` com 4 dimensões e a tabela fato |
 | `sql/02_dim_tempo.sql` | Preenche `dim_tempo` de 2020 a 2022 |
 | `sql/validacao.sql` | Contagens e totais para conferir a carga |
-| `sql/consultas_dashboard.sql` | As quatro consultas do painel |
+| `sql/consultas_dashboard.sql` | As sete consultas com parâmetros (`${p_ano}` e `${p_cont}`) usadas pelo painel e pelo dashboard CDE |
 | `cubo/vendas.mondrian.xml` | Esquema do cubo, para importar ou usar de referência no Schema Workbench |
-| `pdi/` | Transformations `t_dim_produto`, `t_dim_loja`, `t_dim_cliente`, `t_fato_vendas` e o job `j_carga_dw` (Spoon) |
-| `relatorio/` | Relatório `painel_vendas.prpt` do Report Designer (painel publicado no Pentaho Server) |
-| `docs/capturas/` | Capturas de tela do Spoon, DBeaver, Schema Workbench e do painel |
+| `pdi/` | Transformations `.ktr` e job `.kjb` do Spoon |
+| `relatorio/` | Relatório `.prpt` do Report Designer (painel com filtros e KPIs) e, em `relatorio/cde/`, os arquivos exportados do dashboard CDE |
+| `docs/` | Capturas de tela e `cde-dashboard.md`, que descreve como o dashboard CDE foi montado |
 | `scripts/` | Conferência da carga e alternativa em Python |
 | `dados/` | Recebe os arquivos `.xlsx` da base (não são versionados) |
 
@@ -25,10 +25,9 @@ Os arquivos `sql/` são executados automaticamente na primeira vez que o contêi
 1. Instale Docker (Docker Desktop no Windows, com WSL 2) e Git.
 2. Clone o repositório e entre na pasta:
    `git clone <URL-do-repositorio>` e `cd pentaho-vendas-dw`
-3. Copie para a pasta `dados/` os arquivos da pasta "Vendas": `Base Vendas - 2020.xlsx`, `Base Vendas - 2021.xlsx`, `Base Vendas - 2022.xlsx`, `Cadastro Clientes.xlsx`, `Cadastro Produtos.xlsx`, `Cadastro Lojas.xlsx` e `Cadastro Localidades.xlsx`.
+3. Copie para a pasta `dados/` os arquivos da pasta "7. Vendas": `Base Vendas - 2020.xlsx`, `Base Vendas - 2021.xlsx`, `Base Vendas - 2022.xlsx`, `Cadastro Clientes.xlsx`, `Cadastro Produtos.xlsx`, `Cadastro Lojas.xlsx` e `Cadastro Localidades.xlsx`.
 4. Suba o banco: `docker compose up -d`. Confira com `docker compose ps`.
-5. Instale o Pentaho conforme o guia e execute o job `j_carga_dw` no Spoon, sempre o job inteiro, nunca a `t_fato_vendas` sozinha. O job limpa as tabelas (TRUNCATE), carrega dimensões e fato e, no fim, recalcula receita, custo e margem com um `UPDATE`, porque o Table output gravava esses valores arredondados.
-   Os caminhos dos arquivos nos `.ktr` e no `.kjb` são absolutos da máquina do autor (`C:\Users\shoda\IdeaProjects\pentaho-vendas-dw`): ao clonar em outro local, abra cada arquivo no Spoon e reaponte as planilhas (Excel Input) e as transformations do job.
+5. Instale o Pentaho conforme o guia e execute o job `j_carga_dw` no Spoon (salvo em `pdi/`).
 6. Confira a carga: `docker compose exec -T dw psql -U dw -d dw_vendas < sql/validacao.sql` ou, com Python, `python scripts/conferir_dw.py`.
 7. Para recomeçar do zero: `docker compose down -v` e `docker compose up -d`.
 
@@ -47,11 +46,24 @@ Os arquivos `sql/` são executados automaticamente na primeira vez que o contêi
 
 Se o ETL do Pentaho der esses números, a carga está correta.
 
-## Cubo e painel
+## Painéis
 
-- Cubo: `cubo/vendas.mondrian.xml` (cubo Vendas, dimensões Tempo, Produto, Loja e Cliente; medidas Quantidade, Receita, Custo, Margem e Pedidos). Foi testado com consultas MDX no Schema Workbench e importado no servidor em Manage Data Sources > Import Analysis.
-- Painel: `relatorio/painel_vendas.prpt` (Report Designer, quatro gráficos em sub-relatórios), publicado em `/public/Vendas`. Consultas em `sql/consultas_dashboard.sql`.
-- Versão: Pentaho CE 9.4.0.0-343. O CDE não instala nesta versão, por isso o painel é um relatório, sem filtros interativos.
+Há dois painéis sobre o mesmo Data Warehouse, publicados em `/public/Vendas` no Pentaho Server (Browse Files):
+
+| Painel | Ferramenta | Interatividade |
+| --- | --- | --- |
+| Painel de Vendas | Report Designer (`relatorio/painel_vendas.prpt`) | Filtros de Ano e Continente e faixa de KPIs |
+| Painel de Vendas (CDE) | CDE (`relatorio/cde/`, passo a passo em `docs/cde-dashboard.md`) | Os mesmos filtros e clique na pizza de continentes para filtrar os outros gráficos |
+
+Valores para conferir nos dois painéis:
+
+| Ano | Continente | Receita |
+| --- | --- | --- |
+| Todos | Todos | 15.226.080,56 |
+| 2021 | Todos | 5.982.860,68 |
+| Todos | América do Norte | 9.297.987,22 |
+
+No Report Designer, o código de "Todos" no filtro de ano é `-1`; as consultas usam `${p_ano} < 0` para não filtrar o ano. Para publicar de novo, use File > Publish na pasta `/public/Vendas`.
 
 ## Alternativas se o PDI ou o Excel derem problema
 
@@ -61,5 +73,5 @@ Se o ETL do Pentaho der esses números, a carga está correta.
 ## Cuidados
 
 - Os dados do `.xlsx` não devem ser enviados ao GitHub: a licença da base não é conhecida pelo grupo, e o cadastro de clientes traz e-mail e documento. Por isso `dados/` está no `.gitignore`.
-- Os binários do Pentaho também não entram no repositório.
+- Os binários do Pentaho também não entram no repositório, nem a pasta `.idea/` do IntelliJ.
 - A senha `dw123` é apenas para uso local e didático.
