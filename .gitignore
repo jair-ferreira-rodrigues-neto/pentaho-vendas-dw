@@ -6,3 +6,5 @@ dados/csv/
 .DS_Store
 __pycache__/
 .idea/
+relatorio/*_v1.prpt
+exportManifest*
