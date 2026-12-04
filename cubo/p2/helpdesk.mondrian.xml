@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Schema name="Helpdesk" metamodelVersion="3.0">
+    <Cube name="Chamados" visible="true" cache="true" enabled="true">
+        <Table name="fato_chamado" schema="public"/>
+
+        <Dimension type="TimeDimension" visible="true" foreignKey="data_abertura_sk" name="Tempo">
+            <Hierarchy name="Tempo" visible="true" hasAll="true" allMemberName="Todos" primaryKey="data_sk">
+                <Table name="dim_tempo" schema="public"/>
+                <Level name="Ano" visible="true" column="ano" type="Integer" uniqueMembers="true" levelType="TimeYears"/>
+                <Level name="Trimestre" visible="true" column="trimestre" type="Integer" uniqueMembers="false" levelType="TimeQuarters"/>
+                <Level name="Mês" visible="true" column="mes" nameColumn="nome_mes" type="Integer" uniqueMembers="false" levelType="TimeMonths"/>
+                <Level name="Dia" visible="true" column="dia" type="Integer" uniqueMembers="false" levelType="TimeDays"/>
+            </Hierarchy>
+        </Dimension>
+
+        <Dimension visible="true" foreignKey="data_abertura_sk" name="Dia da semana">
+            <Hierarchy name="Dia da semana" visible="true" hasAll="true" allMemberName="Todos" primaryKey="data_sk">
+                <Table name="dim_tempo" schema="public"/>
+                <Level name="Dia da semana" visible="true" column="dia_semana_num" nameColumn="dia_semana" type="Integer" uniqueMembers="true"/>
+            </Hierarchy>
+        </Dimension>
+
+        <Dimension visible="true" foreignKey="hora_abertura_sk" name="Hora">
+            <Hierarchy name="Hora" visible="true" hasAll="true" allMemberName="Todas" primaryKey="hora_sk">
+                <Table name="dim_hora" schema="public"/>
+                <Level name="Período" visible="true" column="periodo" type="String" uniqueMembers="true"/>
+                <Level name="Hora" visible="true" column="hora" type="Integer" uniqueMembers="true"/>
+            </Hierarchy>
+        </Dimension>
+
+        <Dimension visible="true" foreignKey="categoria_sk" name="Categoria">
+            <Hierarchy name="Categoria" visible="true" hasAll="true" allMemberName="Todas" primaryKey="categoria_sk">
+                <Table name="dim_categoria" schema="public"/>
+                <Level name="Equipe" visible="true" column="equipe" type="String" uniqueMembers="true"/>
+                <Level name="Categoria" visible="true" column="categoria" type="String" uniqueMembers="true"/>
+            </Hierarchy>
+        </Dimension>
+
+        <Dimension visible="true" foreignKey="prioridade_sk" name="Prioridade">
+            <Hierarchy name="Prioridade" visible="true" hasAll="true" allMemberName="Todas" primaryKey="prioridade_sk">
+                <Table name="dim_prioridade" schema="public"/>
+                <Level name="Prioridade" visible="true" column="prioridade" ordinalColumn="sla_horas" type="String" uniqueMembers="true"/>
+            </Hierarchy>
+        </Dimension>
+
+        <Dimension visible="true" foreignKey="tecnico_sk" name="Técnico">
+            <Hierarchy name="Técnico" visible="true" hasAll="true" allMemberName="Todos" primaryKey="tecnico_sk">
+                <Table name="dim_tecnico" schema="public"/>
+                <Level name="Equipe" visible="true" column="equipe" type="String" uniqueMembers="true"/>
+                <Level name="Nível" visible="true" column="nivel" type="String" uniqueMembers="false"/>
+                <Level name="Técnico" visible="true" column="tecnico" type="String" uniqueMembers="true"/>
+            </Hierarchy>
+        </Dimension>
+
+        <Dimension visible="true" foreignKey="solicitante_sk" name="Solicitante">
+            <Hierarchy name="Solicitante" visible="true" hasAll="true" allMemberName="Todos" primaryKey="solicitante_sk">
+                <Table name="dim_solicitante" schema="public"/>
+                <Level name="Setor" visible="true" column="setor" type="String" uniqueMembers="true"/>
+            </Hierarchy>
+        </Dimension>
+
+        <Measure name="Chamados" column="qtd_chamados" aggregator="sum" formatString="#,##0" visible="true"/>
+        <Measure name="Violações de SLA" column="violou_sla" aggregator="sum" formatString="#,##0" visible="true"/>
+        <Measure name="Tempo médio de resolução (h)" column="tempo_resolucao_h" aggregator="avg" formatString="#,##0.00" visible="true"/>
+        <Measure name="Tempo médio de primeira resposta (h)" column="tempo_primeira_resposta_h" aggregator="avg" formatString="#,##0.00" visible="true"/>
+        <Measure name="Nota média" column="nota_satisfacao" aggregator="avg" formatString="0.00" visible="true"/>
+
+        <CalculatedMember name="% SLA estourado" dimension="Measures" visible="true" formatString="0.0%">
+            <Formula>[Measures].[Violações de SLA] / [Measures].[Chamados]</Formula>
+        </CalculatedMember>
+    </Cube>
+</Schema>
