@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="Definitions_1" targetNamespace="http://bpmn.io/schema/bpmn">
+  <bpmn:collaboration id="Collab_1">
+    <bpmn:participant id="Participant_1" name="Atendimento de chamados de TI" processRef="Process_1"/>
+  </bpmn:collaboration>
+  <bpmn:process id="Process_1" isExecutable="false">
+    <bpmn:laneSet id="LaneSet_1">
+      <bpmn:lane id="Lane_Solicitante" name="Solicitante">
+        <bpmn:flowNodeRef>Start</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>T_Abrir</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>T_Confirmar</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>G_Aceita</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>T_Pesquisa</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>End_Fechado</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_Triagem" name="Service Desk (triagem)">
+        <bpmn:flowNodeRef>T_Registrar</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>G_Valido</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>End_Cancel</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>T_Atribuir</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_Tecnico" name="Técnico de TI">
+        <bpmn:flowNodeRef>T_Resposta</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>T_Resolver</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>G_Resolvido</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>T_Registrar_Sol</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="Start" name="Problema de TI identificado">
+      <bpmn:outgoing>F1</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:task id="T_Abrir" name="Abrir chamado">
+      <bpmn:incoming>F1</bpmn:incoming>
+      <bpmn:outgoing>F2</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="T_Registrar" name="Registrar e classificar (categoria e prioridade)">
+      <bpmn:incoming>F2</bpmn:incoming>
+      <bpmn:outgoing>F3</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="G_Valido" name="Chamado válido?">
+      <bpmn:incoming>F3</bpmn:incoming>
+      <bpmn:outgoing>F4</bpmn:outgoing>
+      <bpmn:outgoing>F5</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:endEvent id="End_Cancel" name="Chamado cancelado">
+      <bpmn:incoming>F5</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:task id="T_Atribuir" name="Atribuir a um técnico da equipe">
+      <bpmn:incoming>F4</bpmn:incoming>
+      <bpmn:outgoing>F6</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="T_Resposta" name="Enviar a primeira resposta">
+      <bpmn:incoming>F6</bpmn:incoming>
+      <bpmn:outgoing>F7</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="T_Resolver" name="Diagnosticar e resolver">
+      <bpmn:incoming>F7</bpmn:incoming>
+      <bpmn:incoming>F10</bpmn:incoming>
+      <bpmn:incoming>F15</bpmn:incoming>
+      <bpmn:outgoing>F8</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="G_Resolvido" name="Resolvido?">
+      <bpmn:incoming>F8</bpmn:incoming>
+      <bpmn:outgoing>F9</bpmn:outgoing>
+      <bpmn:outgoing>F10</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:task id="T_Registrar_Sol" name="Registrar a solução">
+      <bpmn:incoming>F9</bpmn:incoming>
+      <bpmn:outgoing>F11</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="T_Confirmar" name="Confirmar a solução">
+      <bpmn:incoming>F11</bpmn:incoming>
+      <bpmn:outgoing>F12</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="G_Aceita" name="Solução aceita?">
+      <bpmn:incoming>F12</bpmn:incoming>
+      <bpmn:outgoing>F13</bpmn:outgoing>
+      <bpmn:outgoing>F15</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:task id="T_Pesquisa" name="Responder pesquisa de satisfação">
+      <bpmn:incoming>F13</bpmn:incoming>
+      <bpmn:outgoing>F14</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:endEvent id="End_Fechado" name="Chamado fechado">
+      <bpmn:incoming>F14</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="F1" sourceRef="Start" targetRef="T_Abrir"/>
+    <bpmn:sequenceFlow id="F2" sourceRef="T_Abrir" targetRef="T_Registrar"/>
+    <bpmn:sequenceFlow id="F3" sourceRef="T_Registrar" targetRef="G_Valido"/>
+    <bpmn:sequenceFlow id="F4" name="Sim" sourceRef="G_Valido" targetRef="T_Atribuir"/>
+    <bpmn:sequenceFlow id="F5" name="Não" sourceRef="G_Valido" targetRef="End_Cancel"/>
+    <bpmn:sequenceFlow id="F6" sourceRef="T_Atribuir" targetRef="T_Resposta"/>
+    <bpmn:sequenceFlow id="F7" sourceRef="T_Resposta" targetRef="T_Resolver"/>
+    <bpmn:sequenceFlow id="F8" sourceRef="T_Resolver" targetRef="G_Resolvido"/>
+    <bpmn:sequenceFlow id="F9" name="Sim" sourceRef="G_Resolvido" targetRef="T_Registrar_Sol"/>
+    <bpmn:sequenceFlow id="F10" name="Não" sourceRef="G_Resolvido" targetRef="T_Resolver"/>
+    <bpmn:sequenceFlow id="F11" sourceRef="T_Registrar_Sol" targetRef="T_Confirmar"/>
+    <bpmn:sequenceFlow id="F12" sourceRef="T_Confirmar" targetRef="G_Aceita"/>
+    <bpmn:sequenceFlow id="F13" name="Sim" sourceRef="G_Aceita" targetRef="T_Pesquisa"/>
+    <bpmn:sequenceFlow id="F14" sourceRef="T_Pesquisa" targetRef="End_Fechado"/>
+    <bpmn:sequenceFlow id="F15" name="Não" sourceRef="G_Aceita" targetRef="T_Resolver"/>
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="Diagram_1"><bpmndi:BPMNPlane id="Plane_1" bpmnElement="Collab_1">
+    <bpmndi:BPMNShape id="Participant_1_di" bpmnElement="Participant_1" isHorizontal="true"><dc:Bounds x="160" y="80" width="1740" height="540"/></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="Lane_Solicitante_di" bpmnElement="Lane_Solicitante" isHorizontal="true"><dc:Bounds x="190" y="80" width="1710" height="180"/></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="Lane_Triagem_di" bpmnElement="Lane_Triagem" isHorizontal="true"><dc:Bounds x="190" y="260" width="1710" height="180"/></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="Lane_Tecnico_di" bpmnElement="Lane_Tecnico" isHorizontal="true"><dc:Bounds x="190" y="440" width="1710" height="180"/></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="Start_di" bpmnElement="Start"><dc:Bounds x="232.0" y="152.0" width="36" height="36"/><bpmndi:BPMNLabel><dc:Bounds x="195.0" y="192.0" width="110" height="27"/></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="T_Abrir_di" bpmnElement="T_Abrir"><dc:Bounds x="325.0" y="130.0" width="110" height="80"/></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="T_Registrar_di" bpmnElement="T_Registrar"><dc:Bounds x="485.0" y="310.0" width="110" height="80"/></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="G_Valido_di" bpmnElement="G_Valido" isMarkerVisible="true"><dc:Bounds x="665.0" y="325.0" width="50" height="50"/><bpmndi:BPMNLabel><dc:Bounds x="635.0" y="293.0" width="110" height="27"/></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="End_Cancel_di" bpmnElement="End_Cancel"><dc:Bounds x="672.0" y="397.0" width="36" height="36"/><bpmndi:BPMNLabel><dc:Bounds x="714" y="401" width="110" height="27"/></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="T_Atribuir_di" bpmnElement="T_Atribuir"><dc:Bounds x="765.0" y="310.0" width="110" height="80"/></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="T_Resposta_di" bpmnElement="T_Resposta"><dc:Bounds x="905.0" y="490.0" width="110" height="80"/></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="T_Resolver_di" bpmnElement="T_Resolver"><dc:Bounds x="1055.0" y="490.0" width="110" height="80"/></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="G_Resolvido_di" bpmnElement="G_Resolvido" isMarkerVisible="true"><dc:Bounds x="1225.0" y="505.0" width="50" height="50"/><bpmndi:BPMNLabel><dc:Bounds x="1195.0" y="473.0" width="110" height="27"/></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="T_Registrar_Sol_di" bpmnElement="T_Registrar_Sol"><dc:Bounds x="1335.0" y="490.0" width="110" height="80"/></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="T_Confirmar_di" bpmnElement="T_Confirmar"><dc:Bounds x="1335.0" y="130.0" width="110" height="80"/></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="G_Aceita_di" bpmnElement="G_Aceita" isMarkerVisible="true"><dc:Bounds x="1515.0" y="145.0" width="50" height="50"/><bpmndi:BPMNLabel><dc:Bounds x="1485.0" y="113.0" width="110" height="27"/></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="T_Pesquisa_di" bpmnElement="T_Pesquisa"><dc:Bounds x="1635.0" y="130.0" width="110" height="80"/></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="End_Fechado_di" bpmnElement="End_Fechado"><dc:Bounds x="1812.0" y="152.0" width="36" height="36"/><bpmndi:BPMNLabel><dc:Bounds x="1775.0" y="192.0" width="110" height="27"/></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+    <bpmndi:BPMNEdge id="F1_di" bpmnElement="F1"><di:waypoint x="268.0" y="170"/><di:waypoint x="325.0" y="170"/></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="F2_di" bpmnElement="F2"><di:waypoint x="380" y="210.0"/><di:waypoint x="380" y="350"/><di:waypoint x="485.0" y="350"/></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="F3_di" bpmnElement="F3"><di:waypoint x="595.0" y="350"/><di:waypoint x="665.0" y="350"/></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="F4_di" bpmnElement="F4"><di:waypoint x="715.0" y="350"/><di:waypoint x="765.0" y="350"/></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="F5_di" bpmnElement="F5"><di:waypoint x="690" y="375.0"/><di:waypoint x="690" y="397.0"/></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="F6_di" bpmnElement="F6"><di:waypoint x="875.0" y="350"/><di:waypoint x="960" y="350"/><di:waypoint x="960" y="490.0"/></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="F7_di" bpmnElement="F7"><di:waypoint x="1015.0" y="530"/><di:waypoint x="1055.0" y="530"/></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="F8_di" bpmnElement="F8"><di:waypoint x="1165.0" y="530"/><di:waypoint x="1225.0" y="530"/></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="F9_di" bpmnElement="F9"><di:waypoint x="1275.0" y="530"/><di:waypoint x="1335.0" y="530"/></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="F10_di" bpmnElement="F10"><di:waypoint x="1250" y="555.0"/><di:waypoint x="1250" y="600"/><di:waypoint x="1110" y="600"/><di:waypoint x="1110" y="570.0"/></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="F11_di" bpmnElement="F11"><di:waypoint x="1390" y="490.0"/><di:waypoint x="1390" y="210.0"/></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="F12_di" bpmnElement="F12"><di:waypoint x="1445.0" y="170"/><di:waypoint x="1515.0" y="170"/></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="F13_di" bpmnElement="F13"><di:waypoint x="1565.0" y="170"/><di:waypoint x="1635.0" y="170"/></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="F14_di" bpmnElement="F14"><di:waypoint x="1745.0" y="170"/><di:waypoint x="1812.0" y="170"/></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="F15_di" bpmnElement="F15"><di:waypoint x="1540" y="195.0"/><di:waypoint x="1540" y="460"/><di:waypoint x="1110" y="460"/><di:waypoint x="1110" y="490.0"/></bpmndi:BPMNEdge>
+  </bpmndi:BPMNPlane></bpmndi:BPMNDiagram>
+</bpmn:definitions>
