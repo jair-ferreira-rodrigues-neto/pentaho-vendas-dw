@@ -1,6 +1,10 @@
 # Data Warehouse com Pentaho (SAD, Atividade Avaliativa 02)
 
-Trabalho de Sistemas de Apoio à Decisão (IF Sudeste MG, Campus Juiz de Fora). O repositório tem duas partes que usam o mesmo contêiner PostgreSQL 16 (Docker Compose) e o Pentaho CE 9.4 (Spoon, Server, Schema Workbench e, na Parte 1, Report Designer), instalado à parte.
+Trabalho de Sistemas de Apoio à Decisão (IF Sudeste MG, Campus Juiz de Fora), disciplina de Ferramentas de BI, professor Emerson Moraes.
+
+**Autores:** Jair Ferreira Rodrigues Neto, Jefferson Douglas e Silva de Souza e Mauro Lucas de Oliveira Araujo.
+
+ O repositório tem duas partes que usam o mesmo contêiner PostgreSQL 16 (Docker Compose) e o Pentaho CE 9.4 (Spoon, Server, Schema Workbench e, na Parte 1, Report Designer), instalado à parte.
 
 | Parte | Tema | Bancos |
 | --- | --- | --- |
@@ -57,8 +61,21 @@ Valores para conferir no painel (todos os anos, todas as categorias): 23,8% de c
 
 Os dados são fictícios, gerados por script, e as conclusões são hipóteses de demonstração.
 
+## Arquivos entregues no SIGAA
+
+O ZIP da entrega é um resumo deste repositório. Correspondência de pastas:
+
+| No ZIP | No repositório |
+| --- | --- |
+| `bpmn/` | `docs/p2/` (`atendimento_chamados.bpmn`, `.png` e `descricao_processo.md`) |
+| `modelos/` | `docs/p2/capturas/` (diagramas do OLTP e do DW) |
+| `sql/` | `sql/p2/oltp/` e `sql/p2/dw/` |
+| `suporte-decisao.md` | `docs/p2/suporte-decisao.md` |
+
+Os demais arquivos (PDI, cubo, dashboard CDE, scripts e notas) estão apenas no repositório.
+
 ## Cuidados
 
-- Os dados `.xlsx` da Parte 1 não vão ao GitHub (licença desconhecida e dados pessoais). `dados/` está no `.gitignore`.
+- Os dados `.xlsx` da Parte 1 são uma base pública divulgada pela Hashtag Treinamentos em material de treinamento de BI e são usados aqui apenas para fins didáticos. O repositório é público e o cadastro de clientes traz e-mail e documento, então essas planilhas não são versionadas: `dados/` está no `.gitignore`. Para reproduzir a Parte 1, baixe a base no site da Hashtag Treinamentos.
 - Os binários do Pentaho e a pasta `.idea/` também não entram no repositório.
 - A senha `dw123` é só para uso local e didático.
