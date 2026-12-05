@@ -24,7 +24,7 @@ Também na raiz: `docker-compose.yml` e `docs/cde-dashboard.md` (como o dashboar
 ## Como subir o ambiente
 
 1. Instale Docker (no Windows, Docker Desktop com WSL 2), Git, um cliente SQL para PostgreSQL e, para a Parte 2, Python com `psycopg2-binary`.
-2. Clone o repositório: `git clone <URL-do-repositorio>` e `cd pentaho-vendas-dw`.
+2. Clone o repositório: `git clone https://github.com/jair-ferreira-rodrigues-neto/pentaho-vendas-dw.git` e `cd pentaho-vendas-dw`.
 3. Suba o PostgreSQL: `docker compose up -d`. Confira com `docker compose ps`.
 4. Crie os bancos e execute os scripts na ordem indicada em **`docs/p2/inicializacao-bancos.md`**.
 
