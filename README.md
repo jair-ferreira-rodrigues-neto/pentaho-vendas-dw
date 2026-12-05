@@ -1,77 +1,64 @@
-# Data Warehouse de vendas com Pentaho (SAD, Atividade Avaliativa 02)
+# Data Warehouse com Pentaho (SAD, Atividade Avaliativa 02)
 
-Exemplo prático do trabalho de Sistemas de Apoio à Decisão (IF Sudeste MG, Campus Juiz de Fora). O repositório sobe o banco do Data Warehouse (PostgreSQL) com Docker Compose e traz os scripts, as consultas, o esquema do cubo e as ferramentas de conferência. O Pentaho (Spoon, Server, Schema Workbench e Report Designer) é instalado à parte, conforme o guia do grupo.
+Trabalho de Sistemas de Apoio à Decisão (IF Sudeste MG, Campus Juiz de Fora). O repositório tem duas partes que usam o mesmo contêiner PostgreSQL 16 (Docker Compose) e o Pentaho CE 9.4 (Spoon, Server, Schema Workbench e, na Parte 1, Report Designer), instalado à parte.
 
-## O que o repositório contém
-
-| Pasta ou arquivo | Função |
-| --- | --- |
-| `docker-compose.yml` | Sobe o PostgreSQL 16 (usuário `dw`, senha `dw123`, banco `dw_vendas`, porta 5432) |
-| `sql/01_ddl.sql` | Cria o esquema `dw` com 4 dimensões e a tabela fato |
-| `sql/02_dim_tempo.sql` | Preenche `dim_tempo` de 2020 a 2022 |
-| `sql/validacao.sql` | Contagens e totais para conferir a carga |
-| `sql/consultas_dashboard.sql` | As sete consultas com parâmetros (`${p_ano}` e `${p_cont}`) usadas pelo painel e pelo dashboard CDE |
-| `cubo/vendas.mondrian.xml` | Esquema do cubo, para importar ou usar de referência no Schema Workbench |
-| `pdi/` | Transformations `.ktr` e job `.kjb` do Spoon |
-| `relatorio/` | Relatório `.prpt` do Report Designer (painel com filtros e KPIs) e, em `relatorio/cde/`, os arquivos exportados do dashboard CDE |
-| `docs/` | Capturas de tela e `cde-dashboard.md`, que descreve como o dashboard CDE foi montado |
-| `scripts/` | Conferência da carga e alternativa em Python |
-| `dados/` | Recebe os arquivos `.xlsx` da base (não são versionados) |
-
-Os arquivos `sql/` são executados automaticamente na primeira vez que o contêiner é criado.
-
-## Como executar
-
-1. Instale Docker (Docker Desktop no Windows, com WSL 2) e Git.
-2. Clone o repositório e entre na pasta:
-   `git clone <URL-do-repositorio>` e `cd pentaho-vendas-dw`
-3. Copie para a pasta `dados/` os arquivos da pasta "Vendas": `Base Vendas - 2020.xlsx`, `Base Vendas - 2021.xlsx`, `Base Vendas - 2022.xlsx`, `Cadastro Clientes.xlsx`, `Cadastro Produtos.xlsx`, `Cadastro Lojas.xlsx` e `Cadastro Localidades.xlsx`.
-4. Suba o banco: `docker compose up -d`. Confira com `docker compose ps`.
-5. Instale o Pentaho conforme o guia e execute o job `j_carga_dw` no Spoon (salvo em `pdi/`).
-6. Confira a carga: `docker compose exec -T dw psql -U dw -d dw_vendas < sql/validacao.sql` ou, com Python, `python scripts/conferir_dw.py`.
-7. Para recomeçar do zero: `docker compose down -v` e `docker compose up -d`.
-
-## Resultados esperados após a carga
-
-| Verificação | Valor |
-| --- | --- |
-| Linhas em `fato_vendas` | 56.046 |
-| Soma de `quantidade` | 84.174 |
-| Soma de `receita` | 15.226.080,56 |
-| Soma de `custo_total` | 3.860.844,90 |
-| Soma de `margem` | 11.365.235,66 |
-| Pedidos distintos | 25.164 |
-| Linhas em `dim_produto` / `dim_loja` / `dim_cliente` | 293 / 306 / 18.148 |
-| Linhas em `dim_tempo` | 1.096 |
-
-Se o ETL do Pentaho der esses números, a carga está correta.
-
-## Painéis
-
-Há dois painéis sobre o mesmo Data Warehouse, publicados em `/public/Vendas` no Pentaho Server (Browse Files):
-
-| Painel | Ferramenta | Interatividade |
+| Parte | Tema | Bancos |
 | --- | --- | --- |
-| Painel de Vendas | Report Designer (`relatorio/painel_vendas.prpt`) | Filtros de Ano e Continente e faixa de KPIs |
-| Painel de Vendas (CDE) | CDE (`relatorio/cde/`, passo a passo em `docs/cde-dashboard.md`) | Os mesmos filtros e clique na pizza de continentes para filtrar os outros gráficos |
+| 1 | Data Warehouse de vendas, a partir de planilhas Excel | `dw_vendas` |
+| 2 | Help Desk de TI: do sistema transacional ao data warehouse | `oltp_helpdesk` e `dw_helpdesk` |
 
-Valores para conferir nos dois painéis:
+## Estrutura
 
-| Ano | Continente | Receita |
+| Pasta ou arquivo | Parte 1 | Parte 2 |
 | --- | --- | --- |
-| Todos | Todos | 15.226.080,56 |
-| 2021 | Todos | 5.982.860,68 |
-| Todos | América do Norte | 9.297.987,22 |
+| `sql/` | `p1/`: DDL, `dim_tempo`, validação e consultas do painel | `p2/oltp/`: DDL e validação do OLTP; `p2/dw/`: DDL do DW; `p2/consultas_dashboard.sql` |
+| `scripts/` | `p1/`: conferência e alternativa em Python | `p2/gerar_dados_oltp.py`: gera os dados fictícios |
+| `pdi/` | `p1/`: transformations e job de vendas | `p2/`: `j_carga_dw.kjb` e cinco transformations (quatro dimensões e o fato) |
+| `cubo/` | `p1/vendas.mondrian.xml` | `p2/helpdesk.mondrian.xml` |
+| `relatorio/` | `p1/`: `.prpt` e `p1/cde/` | `p2/cde/`: dashboard CDE de chamados |
+| `docs/` | `p1/capturas/` | `p2/`: capturas, BPMN, descrição do processo e notas |
+| `dados/p1/` | Planilhas `.xlsx` (não versionadas) | não usa |
 
-No Report Designer, o código de "Todos" no filtro de ano é `-1`; as consultas usam `${p_ano} < 0` para não filtrar o ano. Para publicar de novo, use File > Publish na pasta `/public/Vendas`.
+Também na raiz: `docker-compose.yml` e `docs/cde-dashboard.md` (como o dashboard CDE foi montado).
 
-## Alternativas se o PDI ou o Excel derem problema
+## Como subir o ambiente
 
-- `python scripts/xlsx_para_csv.py` converte os arquivos para CSV em `dados/csv/`, já sem e-mail, CPF, nome e dados dos gerentes.
-- `python scripts/carregar_dw_python.py` faz a mesma carga que o job do Pentaho. Serve de gabarito e como plano B. Requer `pip install pandas openpyxl psycopg2-binary`.
+1. Instale Docker (no Windows, Docker Desktop com WSL 2), Git, um cliente SQL para PostgreSQL e, para a Parte 2, Python com `psycopg2-binary`.
+2. Clone o repositório: `git clone <URL-do-repositorio>` e `cd pentaho-vendas-dw`.
+3. Suba o PostgreSQL: `docker compose up -d`. Confira com `docker compose ps`.
+4. Crie os bancos e execute os scripts na ordem indicada em **`docs/p2/inicializacao-bancos.md`**.
+
+Os scripts SQL **não** são executados automaticamente: os bancos são criados e preenchidos manualmente, conforme esse passo a passo. Conexão: `localhost:5432`, usuário `dw`, senha `dw123`.
+
+`docker compose down -v` apaga todos os bancos. Depois dele, repita o passo a passo.
+
+## Parte 1: vendas
+
+Copie as planilhas para `dados/p1/`, crie o banco `dw_vendas`, rode `sql/p1/01_ddl.sql` e `sql/p1/02_dim_tempo.sql` e execute o job de `pdi/p1/` no Spoon, apontando os caminhos das planilhas para `dados/p1/`.
+
+Valores esperados: 56.046 linhas em `fato_vendas`, receita 15.226.080,56, 25.164 pedidos distintos e 1.096 linhas em `dim_tempo`.
+
+Há dois painéis sobre esse DW: o relatório do Report Designer (`relatorio/p1/painel_vendas.prpt`) e o dashboard CDE (`relatorio/p1/cde/`). Alternativas em Python: `scripts/p1/xlsx_para_csv.py` e `scripts/p1/carregar_dw_python.py`.
+
+## Parte 2: Help Desk de TI
+
+Fluxo completo:
+
+1. **Processo e BPMN:** `docs/p2/atendimento_chamados.bpmn` (e `.png`) e `docs/p2/descricao_processo.md`.
+2. **Modelo transacional:** crie `oltp_helpdesk` e rode `sql/p2/oltp/01_ddl.sql` (8 tabelas).
+3. **Dados do processo:** rode `python scripts/p2/gerar_dados_oltp.py` (semente fixa). Valide com `sql/p2/oltp/02_validacao.sql`: 6.000 chamados e 23.650 atendimentos.
+4. **Modelo dimensional:** crie `dw_helpdesk` e rode `sql/p2/dw/01_ddl_dw.sql` (esquema estrela com `fato_chamado` e seis dimensões).
+5. **ETL:** execute `pdi/p2/j_carga_dw.kjb` no Spoon (sempre o job inteiro). Esperado: 5.825 linhas em `fato_chamado`, 731 em `dim_tempo`, 24 em `dim_hora`, 8 categorias, 4 prioridades, 12 técnicos e 120 solicitantes.
+6. **Cubo:** `cubo/p2/helpdesk.mondrian.xml`, aberto no Schema Workbench (cubo `Chamados`). A edição Community não tem o Analyzer; a conferência é por consulta MDX.
+7. **Dashboard:** `relatorio/p2/cde/` (`painel_chamados_cde`), com as consultas em `sql/p2/consultas_dashboard.sql` e fonte JNDI `dw_helpdesk`. Publique em `/public/Helpdesk` no Pentaho Server.
+8. **Suporte à decisão:** `docs/p2/suporte-decisao.md`.
+
+Valores para conferir no painel (todos os anos, todas as categorias): 23,8% de chamados com SLA estourado (1.387 de 5.825); Rede e VPN 56,4% e Servidores 45,3%.
+
+Os dados são fictícios, gerados por script, e as conclusões são hipóteses de demonstração.
 
 ## Cuidados
 
-- Os dados do `.xlsx` não devem ser enviados ao GitHub: a licença da base não é conhecida pelo grupo, e o cadastro de clientes traz e-mail e documento. Por isso `dados/` está no `.gitignore`.
-- Os binários do Pentaho também não entram no repositório, nem a pasta `.idea/` do IntelliJ.
-- A senha `dw123` é apenas para uso local e didático.
+- Os dados `.xlsx` da Parte 1 não vão ao GitHub (licença desconhecida e dados pessoais). `dados/` está no `.gitignore`.
+- Os binários do Pentaho e a pasta `.idea/` também não entram no repositório.
+- A senha `dw123` é só para uso local e didático.
